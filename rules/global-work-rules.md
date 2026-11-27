@@ -132,7 +132,13 @@ risk · missing files · a broken environment · a security decision that cannot
 - **Don't break old routes**, don't change data formats without a migration, don't overwrite existing configs or others' changes. **Back up a config before changing it riskily.**
 - **Follow the project's existing patterns** (naming, structure, conventions).
 
-**Before concluding**, run what exists (build/typecheck, lint, tests — see §8) and confirm: the changed
+**Checks: scoped and bundled.** Run only the checks a change reaches (the project's affected-checks
+tool, or the tests of the touched modules plus typecheck and lint), and not after every step: once
+when a task's changes are complete, or once for a bundle of all tasks worked on together. A full
+suite runs once per bundle, as the gate over everything merged together, never once per step or per
+pull request. A project's own rules (`AGENTS.md`, `CLAUDE.md`) decide what its gate holds.
+
+**Before concluding**, run the scoped checks above once (see §8) and confirm: the changed
 screen/command was actually exercised (browser, `/run`, or the bot in a test guild) or you say plainly
 that it was not · no raw errors reach users · no secrets in logs · no broken imports · no missing
 permission check · no broken old routes or configs.
@@ -169,7 +175,7 @@ dashboard, never `[vars]` in `wrangler.toml`; gitignore `.dev.vars`.
 
 - **Check `git status` first.** Never overwrite or discard others' uncommitted work or branches — investigate and resolve, don't delete.
 - **Commit each finished, usable part** in self-contained increments; push regularly when a remote exists; final commit + push at the end.
-- **Never push broken states.** Before pushing run available lint / build / typecheck / tests. The pack's optional `pre-push` hook re-runs `tsc --noEmit`, `npm test` and `pytest`, but graceful-skips when a tool or config is missing — a clean push is not proof anything ran: if you saw no `[ki pre-push]` line, run the checks yourself. Never bypass it (`ki.noPushCheck`, `.ki-no-push-check`) to force a push through — fix the failure.
+- **Never push broken states.** Before pushing run the checks the change reaches (§6), once for the whole bundle of branches you push. The pack's optional `pre-push` hook re-runs `tsc --noEmit`, `npm test` and `pytest`, but graceful-skips when a tool or config is missing — a clean push is not proof anything ran: if you saw no `[ki pre-push]` line, run the checks yourself. Never bypass it (`ki.noPushCheck`, `.ki-no-push-check`) to force a push through — fix the failure.
 - Commit messages: clear and concrete, Conventional Commits (`type(scope): summary`), explain the *why*.
 - **Confirm first** for force-push, `reset --hard`, history rewrite, branch deletion.
 - **Solo repos:** the "other developer" is usually another agent session of yours — before any destructive git op check `git stash list`, `git worktree list`, and whether another session is running.
